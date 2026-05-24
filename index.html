@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gato correo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mali&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: transparent;
+      overflow: hidden;
+      transition: background 1.2s ease;
+      isolation: isolate;
+    }
+
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    #bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 192, 203, 0.08);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Pantalla inicial */
+    #start-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 2px solid #e6e6e6;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      border-radius: 20px;
+      padding: 25px 30px;
+      animation: glowBox 2s ease-in-out infinite alternate;
+      position: relative;
+      z-index: 1;
+    }
+
+    .start-image {
+      width: 180px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+      object-fit: cover;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    @keyframes glowBox {
+      0% { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.10); }
+      100% { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16); }
+    }
+
+    #start-text {
+      font-size: 24px;
+      color: #ff1f4d;
+      font-weight: bold;
+      margin-bottom: 12px;
+      text-shadow: none;
+      animation: pulse 2s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.9; }
+      100% { opacity: 1; }
+    }
+
+    #start-btn {
+      background: #ffffff;
+      border: 1px solid #ff1f4d;
+      color: #ff1f4d;
+      padding: 8px 16px;
+      font-size: 15px;
+      border-radius: 18px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255, 31, 77, 0.22);
+      transition: all 0.3s ease;
+    }
+
+    #start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(255, 31, 77, 0.28);
+    }
+
+    /* Texto cayendo */
+    .falling-text {
+      position: fixed;
+      top: 0;
+      font-family: 'Mali', cursive;
+      white-space: nowrap;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.75), 0 0 18px rgba(255, 255, 255, 0.35);
+      transform: translate3d(0, -12vh, 0);
+      will-change: transform, opacity;
+      animation: fall linear forwards;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .falling-image {
+      position: fixed;
+      top: 0;
+      width: 92px;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.18);
+      transform: translate3d(0, -12vh, 0);
+      will-change: transform, opacity;
+      animation: fall linear forwards;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      0% { transform: translate3d(0, -12vh, 0); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translate3d(0, 110vh, 0); opacity: 0.85; }
+    }
+
+    @keyframes starBlink {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+
+    /* Botón de descarga final */
+    #download-btn {
+      display: none;
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      z-index: 100;
+      background: linear-gradient(135deg, #ff1f4d, #ff6b8a);
+      color: #ffffff;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(255, 31, 77, 0.45);
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, box-shadow 0.3s ease;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    #download-btn.visible {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    #download-btn:hover {
+      box-shadow: 0 10px 32px rgba(255, 31, 77, 0.6);
+      transform: translateX(-50%) scale(1.06);
+    }
+
+    #download-btn:active {
+      transform: translateX(-50%) scale(0.97);
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.04); }
+    }
+
+    #download-btn.visible {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      animation: heartbeat 1.8s ease-in-out infinite;
+    }
+
+    #download-btn.visible:hover {
+      animation: none;
+      transform: translateX(-50%) scale(1.06);
+    }
+  </style>
+</head>
+<body>
+
+  <video id="bg-video" autoplay muted loop playsinline>
+    <source src="https://github.com/Baque2005/Organizador/raw/refs/heads/master/From%20KlickPin%20CF%20Cute%20date%20night%20thoughts%20with%20easy%20charm%20designed%20for%20beautiful%20Pinterest%20saves%20for%20cozy%20hearts%20%F0%9F%92%96%20-%20Pin-1688918605802526.mp4" type="video/mp4">
+  </video>
+
+  <div id="bg-overlay"></div>
+
+  <div id="start-screen">
+    <img class="start-image" src="https://i.pinimg.com/736x/e2/9e/84/e29e84795ab9a58090a8acb778de6ded.jpg" alt="Imagen decorativa">
+    <div id="start-text">Para ti Jhanely</div>
+    <button id="start-btn">Toca aquí</button>
+  </div>
+
+  <audio id="audio-eres-tu" src="love.mp3" preload="auto"></audio>
+
+  <button id="download-btn">
+    💌 Descargar recuerdo
+  </button>
+
+  <script>
+    const startBtn = document.getElementById('start-btn');
+    const startScreen = document.getElementById('start-screen');
+    const audioEresTu = document.getElementById('audio-eres-tu');
+    startBtn.addEventListener('click', () => {
+      audioEresTu.currentTime = 0;
+      audioEresTu.volume = 0.7;
+      audioEresTu.play();
+
+      // Fondo con video, estrellas encima
+      startScreen.style.display = 'none';
+
+      // Cielo estrellado (optimizado)
+      const starContainer = document.createElement("div");
+      Object.assign(starContainer.style, {
+        position: "fixed",
+        top: 0, left: 0,
+        width: "100vw",
+        height: "100vh",
+        overflow: "hidden",
+        zIndex: "-1",
+        pointerEvents: "none"
+      });
+      document.body.appendChild(starContainer);
+
+      for (let i = 0; i < 50; i++) {
+        const star = document.createElement("div");
+        const size = Math.random() * 2 + "px";
+        star.style.cssText = `
+          position: absolute;
+          width: ${size};
+          height: ${size};
+          border-radius: 50%;
+          background: white;
+          opacity: 0;
+          top: ${Math.random() * 100}vh;
+          left: ${Math.random() * 100}vw;
+          animation: starBlink ${1 + Math.random() * 2}s infinite;
+          box-shadow: 0 0 10px #fff;
+        `;
+        starContainer.appendChild(star);
+      }
+
+      // Letras cayendo (más livianas)
+      let activeFallingTexts = 0;
+      const maxFallingTexts = 20;
+      const imagenes = [
+        "https://i.pinimg.com/736x/c1/f8/1e/c1f81e6181dbed59d1a95179569cd02d.jpg",
+        "https://i.pinimg.com/736x/ae/40/8a/ae408a7900ba2de4f58a36067611f28b.jpg",
+        "https://i.pinimg.com/736x/18/5e/a5/185ea57715c486266c9fdc1a26a371b4.jpg",
+        "https://i.pinimg.com/736x/e5/34/ed/e534edd2c4277ec592c5ea94c880a4bc.jpg"
+      ];
+      const frases = [
+        "Eres calma sin darte cuenta.",
+        "Eres de esas personas que iluminan conversaciones simples.",
+        "Eres alguien que vale muchísimo.",
+        "Eres más especial de lo que imaginas.",
+        "Eres auténtica y eso hoy vale oro.",
+        "Eres una persona difícil de olvidar.",
+        "Eres demasiado linda cuando eres tú misma.",
+        "Eres un bonito lugar para quedarse hablando.",
+        "Eres tranquilidad en días pesados.",
+        "Eres inspiración sin intentarlo.",
+        "Eres dulce, pero también fuerte.",
+        "Eres alguien que transmite confianza.",
+        "Eres diferente de una manera bonita.",
+        "Eres de esas personas que alegran el día.",
+        "Eres una combinación rara de ternura y carácter.",
+        "Eres luz incluso cuando no lo notas.",
+        "Eres inteligente y se nota en cómo piensas.",
+        "Eres magia en pequeñas cosas.",
+        "Eres suficiente incluso en tus peores días.",
+        "Eres más valiente de lo que crees.",
+        "Eres increíble hasta en tus inseguridades.",
+        "Eres alguien que merece cosas bonitas.",
+        "Eres bonita por dentro y por fuera.",
+        "Eres una persona con un corazón lindo.",
+        "Eres capaz de lograr muchísimo.",
+        "Eres de esas personas que se sienten sinceras.",
+        "Eres alguien con quien da gusto coincidir.",
+        "Eres una buena casualidad.",
+        "Eres una energía bonita.",
+        "Eres alguien que transmite paz.",
+        "Eres una razón para sonreír sin querer.",
+        "Eres especial incluso cuando dudas de ti.",
+        "Eres una persona que deja huella.",
+        "Eres más fuerte de lo que aparentas.",
+        "Eres alguien que merece ser cuidada.",
+        "Eres bonita incluso en tus días simples.",
+        "Eres una persona que se siente cercana.",
+        "Eres alguien que dan ganas de conocer más.",
+        "Sí, sí lo eres. ❤"
+      ];
+      const fallingInterval = setInterval(() => {
+        if (activeFallingTexts >= maxFallingTexts) {
+          return;
+        }
+
+        const useImage = Math.random() < 0.35;
+        const leftPosition = Math.random() * 88 + "vw";
+        const duration = (4.5 + Math.random() * 1.8) + "s";
+
+        let fallingElement;
+
+        if (useImage) {
+          fallingElement = document.createElement("img");
+          fallingElement.className = "falling-image";
+          fallingElement.src = imagenes[Math.floor(Math.random() * imagenes.length)];
+          fallingElement.alt = "Imagen flotando";
+          fallingElement.style.left = leftPosition;
+          fallingElement.style.animationDuration = duration;
+          fallingElement.style.width = (84 + Math.random() * 28) + "px";
+          fallingElement.style.height = fallingElement.style.width;
+        } else {
+          fallingElement = document.createElement("span");
+          fallingElement.className = "falling-text";
+          fallingElement.textContent = frases[Math.floor(Math.random() * frases.length)];
+          fallingElement.style.left = leftPosition;
+          fallingElement.style.fontSize = (20 + Math.random() * 14) + "px";
+          fallingElement.style.animationDuration = duration;
+        }
+
+        document.body.appendChild(fallingElement);
+        activeFallingTexts++;
+
+        setTimeout(() => {
+          fallingElement.remove();
+          activeFallingTexts--;
+        }, 5800);
+      }, 450);
+
+      // Al terminar (30 segundos), detener la lluvia y mostrar el botón de descarga
+      setTimeout(() => {
+        clearInterval(fallingInterval);
+
+        const downloadBtn = document.getElementById('download-btn');
+        downloadBtn.style.display = 'block';
+
+        // Forzar reflow para que la transición funcione
+        void downloadBtn.offsetWidth;
+        downloadBtn.classList.add('visible');
+
+        downloadBtn.addEventListener('click', () => {
+          const link = document.createElement('a');
+          link.href = 'gracias.png';
+          link.download = 'gracias uwu.png';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        });
+      }, 30000);
+    });
+  </script>
+
+</body>
+</html>
